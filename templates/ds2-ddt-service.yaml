@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "ds2.fullname" . }}-ddt
+  labels:
+    app.kubernetes.io/name: {{ include "ds2.name" . }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/component: ddt
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/component: ddt
+  ports:
+    - name: http
+      port: {{ .Values.ddt.servicePort }}
+      targetPort: http

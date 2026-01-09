@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "ds2.fullname" . }}-ddt
+  labels:
+    app.kubernetes.io/name: {{ include "ds2.name" . }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/component: ddt
+spec:
+  replicas: {{ .Values.ddt.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/component: ddt
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/instance: {{ .Release.Name }}
+        app.kubernetes.io/component: ddt
+    spec:
+      containers:
+        - name: ds2-ddt
+          image: "{{ .Values.ddt.image.repository }}:{{ .Values.ddt.image.tag }}"
+          imagePullPolicy: {{ .Values.ddt.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.ddt.containerPort }}
+          env:
+            {{- toYaml .Values.ddt.env | nindent 12 }}

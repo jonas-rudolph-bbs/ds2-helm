@@ -1,0 +1,53 @@
+ddt:
+  replicaCount: 1
+  image:
+    repository: ghcr.io/jonas-rudolph-bbs/ds2-ddt
+    tag: "1.0.0"
+    pullPolicy: IfNotPresent
+  containerPort: 8000
+  servicePort: 8000
+  env: []
+
+configurator:
+  replicaCount: 1
+  image:
+    repository: ghcr.io/jonas-rudolph-bbs/ds2-configurator
+    tag: "1.0.2"
+    pullPolicy: IfNotPresent
+  containerPort: 80
+  env: []
+  service:
+    type: ClusterIP   # or NodePort if you want easy local access
+    port: 80
+    nodePort: null
+
+  nginxConf: |
+    server {
+      listen 80;
+      server_name _;
+
+      root /usr/share/nginx/html;
+      index index.html;
+
+      location /configs/ {
+        proxy_pass http://{{ include "ds2.fullname" . }}-ddt:8000/configs/;
+        proxy_http_version 1.1;
+
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+      }
+
+      location /ingest/ {
+        proxy_pass http://{{ include "ds2.fullname" . }}-ddt:8000/ingest/;
+        proxy_http_version 1.1;
+
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+      }
+
+      location / {
+        try_files $uri $uri/ /index.html;
+      }
+    }
